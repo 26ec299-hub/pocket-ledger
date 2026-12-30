@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123c34">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Pocket Ledger - Personal Expense Tracker</title>
+<style>
+/* CSS controls the colors, spacing and responsive layout. */
+:root{--bg:#f4f6f5;--paper:#fff;--ink:#172b29;--muted:#526661;--line:#dce5e1;--green:#086b59;--light:#e3f3ec;--red:#a83e36;--shadow:0 3px 16px #18382b0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #57a894;outline-offset:2px}
+header{background:#123c34;color:white;padding:24px 20px 32px}.header-inner,main{max-width:1040px;margin:auto}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:#a9e7ce;color:#123c34;display:grid;place-items:center;font-weight:800;font-size:23px}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,5vw,36px);letter-spacing:-1.5px;line-height:1.2}h2{font-size:20px;letter-spacing:-.5px}.subtitle{color:#c1ddd3;font-size:14px;margin-top:3px}
+main{padding:0 18px 32px}.toolbar,.section-head,.actions,.summary,.fields{display:flex;gap:10px;align-items:center}.toolbar,.section-head{justify-content:space-between;flex-wrap:wrap}.toolbar{margin:20px 0}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card,.panel{background:var(--paper);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.card{padding:18px;min-width:0}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700}.value{font-size:clamp(20px,3.5vw,34px);font-weight:750;letter-spacing:-1.4px;overflow-wrap:anywhere;margin:6px 0}.income{color:var(--green)}.expense{color:var(--red)}.small{font-size:13px;color:var(--muted)}
+.panel{padding:20px;margin-top:16px}.dashboard{display:grid;grid-template-columns:1fr 1.15fr;gap:14px}.dashboard .panel{min-width:0}
+button,.control{border:1px solid var(--line);border-radius:10px;padding:9px 13px;background:white;color:var(--ink)}button:hover{background:var(--light)}.primary{background:var(--green);border-color:var(--green);color:white;font-weight:650}.primary:hover{background:#075846}.danger{color:var(--red)}.actions{flex-wrap:wrap}.control{min-width:0}
+.progress{height:12px;background:#e7ede9;border-radius:8px;overflow:hidden;margin:15px 0 8px}.progress>div{height:100%;background:var(--green);border-radius:8px;transition:width .2s}.progress .over{background:var(--red)}
+.breakdown{display:flex;align-items:center;gap:18px;margin-top:16px}.donut{width:100px;height:100px;border-radius:50%;background:#e7ede9;display:grid;place-items:center;flex-shrink:0}.donut:after{content:"";width:66px;height:66px;border-radius:50%;background:white}.legend{flex:1;min-width:0}.legend-row{display:flex;gap:7px;align-items:center;font-size:13px;margin:3px 0}.dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}.legend-row span:last-child{margin-left:auto;font-weight:650}
+.section-head{margin-bottom:12px}.entry{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line)}.entry-icon{width:38px;height:38px;background:var(--light);border-radius:11px;display:grid;place-items:center;font-weight:700;color:var(--green);flex-shrink:0}.entry-info{flex:1;min-width:0}.entry-info strong{display:block;overflow-wrap:anywhere}.amount{font-weight:700;white-space:nowrap}.mini{font-size:13px;padding:6px 10px}.empty{text-align:center;padding:28px 10px;color:var(--muted)}.empty p{margin:5px 0 12px}
+dialog{border:1px solid var(--line);border-radius:19px;padding:22px;width:min(430px,calc(100% - 28px));color:var(--ink);box-shadow:0 15px 60px #0003}dialog::backdrop{background:#102e2866}label{display:block;font-weight:600;font-size:14px;margin:11px 0 4px}dialog input,dialog select{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;background:white;color:var(--ink)}dialog .actions{margin-top:18px;justify-content:flex-end}
+.foot{margin-top:20px;color:var(--muted);font-size:13px}.notice{margin-top:12px;color:var(--red)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+@media(max-width:650px){header{padding:19px 16px 25px}main{padding:0 12px 24px}.summary{gap:7px}.card{padding:11px 9px;border-radius:12px}.eyebrow{font-size:10px;letter-spacing:.5px}.value{font-size:19px;letter-spacing:-.8px}.card .small{font-size:11px}.dashboard{grid-template-columns:1fr;gap:0}.panel{padding:15px}.entry{gap:7px;flex-wrap:wrap}.entry-icon{width:30px;height:30px}.entry .mini{padding:5px 7px}.toolbar{gap:8px}.breakdown{gap:12px}}
+</style>
+</head>
+<body>
+<header><div class="header-inner brand"><div class="logo" aria-hidden="true">₹</div><div><h1>Pocket Ledger</h1><p class="subtitle">Your personal expense tracker</p></div></div></header>
+<main>
+  <div class="toolbar">
+    <div><label for="month" class="eyebrow">Viewing month</label><input class="control" id="month" type="month"></div>
+    <div class="actions"><button id="installApp" hidden>Install app</button><button class="primary" id="add">+ Add transaction</button></div>
+  </div>
+  <section class="summary" aria-label="Monthly summary">
+    <div class="card"><div class="eyebrow">Income</div><div id="income" class="value income">₹0</div><div class="small">Money in</div></div>
+    <div class="card"><div class="eyebrow">Expenses</div><div id="expense" class="value expense">₹0</div><div class="small">Money out</div></div>
+    <div class="card"><div class="eyebrow">Balance</div><div id="balance" class="value">₹0</div><div class="small">Income − expenses</div></div>
+  </section>
+  <div class="dashboard">
+    <section class="panel"><div class="section-head"><h2>Monthly budget</h2><button class="mini" id="budgetBtn">Set budget</button></div>
+      <p id="budgetText" class="small">No budget set for this month.</p>
+      <div class="progress" role="progressbar" aria-label="Budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="budgetBar" style="width:0%"></div></div>
+      <p id="budgetRemain" class="small"></p>
+    </section>
+    <section class="panel"><h2>Spending by category</h2><div class="breakdown"><div class="donut" id="donut" aria-hidden="true"></div><div class="legend" id="legend"></div></div></section>
+  </div>
+  <section class="panel">
+    <div class="section-head"><h2>Transactions</h2><select id="filter" class="control" aria-label="Filter transactions"><option value="all">All types</option><option value="expense">Expenses</option><option value="income">Income</option></select></div>
+    <div id="entries"></div>
+  </section>
+  <section class="panel"><h2>Backup &amp; transfer</h2><p class="small">Data stays in this browser. Export a backup to move it to another device or restore it later.</p>
+    <div class="actions" style="margin-top:12px"><button id="backup">Download backup</button><button id="restore">Restore backup</button><button id="csv">Export CSV</button><button id="sample">Try sample data</button></div>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+    <p id="message" class="small" role="status" aria-live="polite"></p>
+  </section>
+  <p class="foot">Pocket Ledger · Private browser storage · No account required. Sample data is optional.</p>
+</main>
+<dialog id="transactionDialog">
+  <form id="transactionForm">
+    <h2 id="formTitle">Add transaction</h2>
+    <label for="type">Type</label><select id="type"><option value="expense">Expense</option><option value="income">Income</option></select>
+    <label for="amount">Amount (₹)</label><input id="amount" type="number" min="0.01" max="999999999" step="0.01" required inputmode="decimal">
+    <label for="category">Category</label><select id="category"></select>
+    <label for="date">Date</label><input id="date" type="date" required>
+    <label for="note">Note (optional)</label><input id="note" maxlength="120" placeholder="e.g. Lunch at college">
+    <div class="actions"><button type="button" id="cancel">Cancel</button><button type="submit" class="primary">Save transaction</button></div>
+  </form>
+</dialog>
+<dialog id="budgetDialog"><form id="budgetForm"><h2>Set monthly budget</h2><label for="budgetAmount">Budget for selected month (₹)</label><input id="budgetAmount" type="number" min="0" max="999999999" step="0.01" required><p class="small">Enter 0 to remove the budget.</p><div class="actions"><button type="button" id="budgetCancel">Cancel</button><button class="primary">Save budget</button></div></form></dialog>
+<script>
+// JavaScript stores transactions and updates the screen.
+const $ = id => document.getElementById(id);
+const categories = {expense:['Food','Travel','Shopping','Bills','Education','Health','Other'],income:['Salary','Allowance','Gift','Other']};
+const colors = ['#087563','#d08a38','#567ac3','#a45a93','#547e47','#bd5948','#65767e'];
+const key = 'pocket-ledger-v1';
+const localDate = () => {const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const money = n => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(n);
+const uid = () => (globalThis.crypto?.randomUUID?.() || Date.now()+'-'+Math.random().toString(36).slice(2));
+let state={version:1,transactions:[],budgets:{}}, editing=null;
+function message(text){$('message').textContent=text}
+function save(){
+  try{localStorage.setItem(key,JSON.stringify(state));return true}
+  catch(e){message('Browser storage is unavailable. Download a backup before closing.');return false}
+}
+function validDate(s){return typeof s==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s+'T12:00:00')) && new Date(s+'T12:00:00Z').toISOString().slice(0,10)===s}
+function validState(s){
+  if(!s || s.version!==1 || !Array.isArray(s.transactions) || !s.budgets || typeof s.budgets!=='object' || Array.isArray(s.budgets))return false;
+  const ids=new Set();
+  return s.transactions.every(t=>t && typeof t.id==='string' && !ids.has(t.id) && ids.add(t.id) && Object.hasOwn(categories,t.type) && categories[t.type].includes(t.category) && Number.isFinite(t.amount) && t.amount>0 && t.amount<=999999999 && validDate(t.date) && typeof t.note==='string' && t.note.length<=120)
+    && Object.entries(s.budgets).every(([m,v])=>/^\d{4}-(0[1-9]|1[0-2])$/.test(m) && Number.isFinite(v) && v>=0 && v<=999999999);
+}
+try{const raw=localStorage.getItem(key);if(raw){const parsed=JSON.parse(raw);if(validState(parsed))state=parsed;else message('Saved data could not be read. Restore a valid backup if available.')}}catch(e){message('Browser storage could not be read.')}
+$('month').value=localDate().slice(0,7);
+function element(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function fillCategories(selected){$('category').replaceChildren();for(const c of categories[$('type').value]){const o=element('option','',c);o.value=c;$('category').append(o)}if(selected)$('category').value=selected}
+function render(){
+  const month=$('month').value;
+  const items=state.transactions.filter(t=>t.date.startsWith(month));
+  const income=items.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0);
+  const expense=items.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0);
+  $('income').textContent=money(income);$('expense').textContent=money(expense);$('balance').textContent=money(income-expense);
+  $('balance').className='value '+(income-expense<0?'expense':'income');
+  const budget=state.budgets[month]||0, pct=budget?Math.min(100,expense/budget*100):0;
+  $('budgetText').textContent=budget?money(expense)+' of '+money(budget)+' spent':'No budget set for this month.';
+  $('budgetBar').style.width=pct+'%';$('budgetBar').className=expense>budget&&budget?'over':'';
+  document.querySelector('.progress').setAttribute('aria-valuenow',String(Math.round(pct)));
+  $('budgetRemain').textContent=budget?(expense>budget?money(expense-budget)+' over budget':money(budget-expense)+' remaining'):'';
+  const totals=categories.expense.map(c=>[c,items.filter(t=>t.type==='expense'&&t.category===c).reduce((a,t)=>a+t.amount,0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  $('legend').replaceChildren();let pos=0;const parts=[];
+  totals.forEach(([c,n],i)=>{const next=pos+n/expense*100;parts.push(colors[i]+' '+pos+'% '+next+'%');pos=next;
+    const line=element('div','legend-row'),dot=element('i','dot');dot.style.background=colors[i];line.append(dot,element('span','',c),element('span','',money(n)));$('legend').append(line)});
+  $('donut').style.background=parts.length?'conic-gradient('+parts.join(',')+')':'#e7ede9';
+  if(!totals.length)$('legend').append(element('p','small','No expenses yet.'));
+  const shown=items.filter(t=>$('filter').value==='all'||t.type===$('filter').value).sort((a,b)=>b.date.localeCompare(a.date));
+  $('entries').replaceChildren();
+  if(!shown.length){const box=element('div','empty');box.append(element('strong','','No transactions to show'),element('p','','Add a transaction to start tracking.'));const b=element('button','','Add transaction');b.onclick=()=>openForm();box.append(b);$('entries').append(box)}
+  for(const t of shown){
+    const line=element('div','entry'),icon=element('div','entry-icon',t.category[0]),info=element('div','entry-info');
+    info.append(element('strong','',t.note||t.category),element('div','small',t.category+' · '+t.date+(t.demo?' · Sample':'')));
+    const amt=element('div','amount '+t.type,(t.type==='income'?'+':'−')+money(t.amount));
+    const edit=element('button','mini','Edit');edit.onclick=()=>openForm(t);
+    const del=element('button','mini danger','Delete');del.onclick=()=>{if(confirm('Delete this transaction?')){state.transactions=state.transactions.filter(x=>x.id!==t.id);const ok=save();render();if(ok)message('Transaction deleted.')}};
+    line.append(icon,info,amt,edit,del);$('entries').append(line);
+  }
+}
+function openForm(t){
+  editing=t?t.id:null;$('formTitle').textContent=t?'Edit transaction':'Add transaction';
+  $('type').value=t?.type||'expense';fillCategories(t?.category);
+  $('amount').value=t?.amount||'';$('note').value=t?.note||'';
+  $('date').value=t?.date||($('month').value===localDate().slice(0,7)?localDate():$('month').value+'-01');
+  $('transactionDialog').showModal();
+}
+$('add').onclick=()=>openForm();$('cancel').onclick=()=>$('transactionDialog').close();
+$('type').onchange=()=>fillCategories();
+$('transactionForm').onsubmit=e=>{
+  e.preventDefault();const amount=Number($('amount').value),date=$('date').value;
+  if(!Number.isFinite(amount)||amount<=0||!validDate(date))return;
+  const old=state.transactions.find(t=>t.id===editing);
+  const t={id:editing||uid(),type:$('type').value,amount:Math.round(amount*100)/100,category:$('category').value,date,note:$('note').value.trim()};
+  if(old?.demo)t.demo=true;
+  if(editing)state.transactions=state.transactions.map(x=>x.id===editing?t:x);else state.transactions.push(t);
+  $('month').value=date.slice(0,7);const ok=save();$('transactionDialog').close();render();if(ok)message('Transaction saved.');
+};
+$('month').onchange=()=>{if(!$('month').value)$('month').value=localDate().slice(0,7);render()};$('filter').onchange=render;
+$('budgetBtn').onclick=()=>{$('budgetAmount').value=state.budgets[$('month').value]||0;$('budgetDialog').showModal()};
+$('budgetCancel').onclick=()=>$('budgetDialog').close();
+$('budgetForm').onsubmit=e=>{e.preventDefault();state.budgets[$('month').value]=Number($('budgetAmount').value);const ok=save();$('budgetDialog').close();render();if(ok)message('Budget saved.')};
+function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('backup').onclick=()=>download('pocket-ledger-backup.json',JSON.stringify(state,null,2),'application/json');
+$('restore').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!validState(data))throw Error('Invalid backup');if(confirm('Replace all current transactions and budgets with this backup?')){state=data;const ok=save();render();if(ok)message('Backup restored.')}}catch(err){message('Could not restore. Choose a valid Pocket Ledger JSON backup.')}finally{e.target.value=''}};
+$('csv').onclick=()=>{const quote=v=>{let s=String(v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};const rows=[['Date','Type','Category','Amount (INR)','Note'],...state.transactions.map(t=>[t.date,t.type,t.category,t.amount,t.note])];download('pocket-ledger.csv',rows.map(r=>r.map(quote).join(',')).join('\r\n'),'text/csv;charset=utf-8')};
+$('sample').onclick=()=>{
+  const has=state.transactions.some(t=>t.demo);
+  if(has){if(!confirm('Remove only sample transactions?'))return;state.transactions=state.transactions.filter(t=>!t.demo)}
+  else{if(!confirm('Add clearly marked sample transactions for this month?'))return;const m=$('month').value;
+    for(const [type,category,amount,note,day] of [['income','Allowance',5000,'Monthly allowance',1],['expense','Food',180,'Lunch',2],['expense','Travel',120,'Bus fare',3],['expense','Education',450,'Books',4],['expense','Food',90,'Snacks',5]]){
+      state.transactions.push({id:uid(),type,category,amount,note,date:m+'-0'+day,demo:true})}}
+  const ok=save();render();if(ok)message(has?'Sample data removed.':'Sample data added.');
+};
+function sampleLabel(){$('sample').textContent=state.transactions.some(t=>t.demo)?'Remove sample data':'Try sample data'}
+const originalRender=render;render=function(){originalRender();sampleLabel()};render();
+</script>
+<script>
+// The browser offers installation when the app meets its requirements.
+let installPrompt;
+const installButton=document.getElementById('installApp');
+window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();installPrompt=event;installButton.hidden=false;
+});
+installButton.addEventListener('click',async()=>{
+  if(!installPrompt)return;
+  await installPrompt.prompt();await installPrompt.userChoice;
+  installPrompt=null;installButton.hidden=true;
+});
+window.addEventListener('appinstalled',()=>{installButton.hidden=true;installPrompt=null});
+if('serviceWorker' in navigator && window.isSecureContext){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js')
+    .catch(error=>console.warn('Offline setup failed:',error)));
+}
+</script>
+</body>
+</html>
